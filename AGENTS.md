@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All UI strings live in `src/i18n/translations.ts` (uk default, en typed as the same `Dictionary`); dishes, gallery, hours and contacts live in `src/data/site.ts` as `{ uk, en }` pairs — keeps every visible text translatable and editable in one place.
+- Language is held in `LanguageProvider` and restored from localStorage after hydration — keeps SSR HTML identical to the first client render.
+- The home page is one long scrolling page; section links use `scrollToSection` from `src/lib/scroll.ts` — the brief asks for a single page with smooth section navigation.
+- Reservation validation rules live in `src/lib/reservation.ts` (zod, error codes translated in UI) with tests in `src/test/reservation.test.ts`; submission is demo-only until a booking backend is requested.
