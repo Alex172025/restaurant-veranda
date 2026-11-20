@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ChevronDown, Clock, Phone, Users } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Clock, Phone, Smartphone, Users } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import {
   MAX_GUESTS,
   MIN_GUESTS,
   maxDateIso,
+  normalizeName,
+  normalizePhone,
   todayIso,
   validateReservation,
   type ReservationErrors,
@@ -46,6 +48,21 @@ export function Reservation() {
     const next = { ...values, [field]: value };
     setValues(next);
     if (attempted) setErrors(validateReservation(next, timeSlots).errors);
+    else if (errors[field]) setErrors(({ [field]: _, ...rest }) => rest);
+  };
+
+  /** Check name/phone as soon as the guest leaves the field, and tidy the value when it's valid. */
+  const onBlurField = (field: "name" | "phone") => {
+    const raw = values[field];
+    if (!raw.trim()) return;
+    const tidy = field === "name" ? normalizeName(raw) : normalizePhone(raw);
+    const next = tidy && tidy !== raw ? { ...values, [field]: tidy } : values;
+    if (next !== values) setValues(next);
+    const fieldError = validateReservation(next, timeSlots).errors[field];
+    setErrors((prev) => {
+      const { [field]: _, ...rest } = prev;
+      return fieldError ? { ...rest, [field]: fieldError } : rest;
+    });
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -62,7 +79,7 @@ export function Reservation() {
     // Demo only: no real booking system is connected yet.
     await new Promise((r) => setTimeout(r, 900));
     setSubmitting(false);
-    setSubmitted(values);
+    setSubmitted({ ...values, ...result.data });
   };
 
   const reset = () => {
@@ -136,6 +153,10 @@ export function Reservation() {
                   <p className="eyebrow text-caramel">{t.reservation.success.summary}</p>
                   <ul className="mt-4 space-y-2.5 text-sm">
                     <li className="font-semibold">{submitted.name}</li>
+                    <li className="flex items-center gap-2.5 tabular-nums">
+                      <Smartphone className="h-4 w-4 text-terracotta" />
+                      {submitted.phone}
+                    </li>
                     <li className="flex items-center gap-2.5">
                       <CalendarDays className="h-4 w-4 text-terracotta" />
                       {dateFormatter.format(new Date(`${submitted.date}T12:00:00`))}
@@ -162,7 +183,9 @@ export function Reservation() {
                     name="name"
                     autoComplete="name"
                     value={values.name}
+                    maxLength={80}
                     onChange={(e) => update("name", e.target.value)}
+                    onBlur={() => onBlurField("name")}
                     placeholder={f.namePlaceholder}
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? `${uid}-name-error` : undefined}
@@ -178,7 +201,9 @@ export function Reservation() {
                     inputMode="tel"
                     autoComplete="tel"
                     value={values.phone}
+                    maxLength={24}
                     onChange={(e) => update("phone", e.target.value)}
+                    onBlur={() => onBlurField("phone")}
                     placeholder={f.phonePlaceholder}
                     aria-invalid={!!errors.phone}
                     aria-describedby={errors.phone ? `${uid}-phone-error` : undefined}

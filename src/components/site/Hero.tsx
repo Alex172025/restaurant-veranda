@@ -56,11 +56,11 @@ export function Hero() {
           <button
             type="button"
             onClick={() => scrollToSection("about")}
-            className="hidden cursor-pointer items-center gap-3 text-espresso-foreground/80 transition-colors hover:text-espresso-foreground md:inline-flex"
+            className="group hidden cursor-pointer items-center gap-3 text-espresso-foreground/80 transition-colors duration-300 hover:text-espresso-foreground md:inline-flex"
           >
             <span className="eyebrow">{t.hero.scroll}</span>
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-espresso-foreground/40">
-              <ArrowDown className="animate-scroll-cue h-4 w-4" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-espresso-foreground/40 transition-colors duration-300 group-hover:border-espresso-foreground/80 group-hover:bg-espresso-foreground/10">
+              <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
             </span>
           </button>
         </div>
