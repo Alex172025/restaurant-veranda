@@ -1,18 +1,9 @@
 export const SECTION_IDS = ["about", "menu", "gallery", "features", "reservation", "contacts"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
-/** Smoothly scroll to a page section and keep the address bar in sync. */
+/** Smoothly scroll to a page section (or the top) and keep the address bar in sync. */
 export function scrollToSection(id: SectionId | "top") {
-  if (typeof window === "undefined") return;
-  if (id === "top") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    window.history.replaceState(null, "", window.location.pathname);
-    return;
-  }
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-  window.history.replaceState(null, "", `#${id}`);
+  animateScrollToSection(id);
 }
 
 /** Page offset where a section should land: its top minus its CSS scroll-margin-top (fixed header). */
@@ -30,14 +21,15 @@ export function easeInOutCubic(t: number): number {
 let cancelActive: (() => void) | null = null;
 
 /**
- * Frame-by-frame smooth scroll to a section. Unlike native `behavior: "smooth"`,
+ * Frame-by-frame smooth scroll to a section or the top. Unlike native `behavior: "smooth"`,
  * this does not depend on browser/OS settings that can turn smooth scrolling into a jump.
  * The CSS `scroll-behavior: smooth` on <html> is switched off while it runs so the two don't fight.
  */
-export function animateScrollToSection(id: SectionId) {
+export function animateScrollToSection(id: SectionId | "top") {
   if (typeof window === "undefined") return;
-  const el = document.getElementById(id);
-  if (!el) return;
+  const el = id === "top" ? null : document.getElementById(id);
+  if (id !== "top" && !el) return;
+  const getTarget = () => (el ? sectionScrollTarget(el) : 0);
 
   cancelActive?.();
 
@@ -46,7 +38,7 @@ export function animateScrollToSection(id: SectionId) {
   root.style.scrollBehavior = "auto";
 
   const start = window.scrollY;
-  const distance = Math.abs(sectionScrollTarget(el) - start);
+  const distance = Math.abs(getTarget() - start);
   const duration = Math.min(1400, Math.max(700, distance * 0.6));
   let startTime: number | null = null;
   let frame = 0;
@@ -66,7 +58,7 @@ export function animateScrollToSection(id: SectionId) {
     if (startTime === null) startTime = now;
     const progress = Math.min(1, (now - startTime) / duration);
     // Recompute the target each frame in case images above finish loading and shift the layout.
-    const target = sectionScrollTarget(el);
+    const target = getTarget();
     window.scrollTo(0, start + (target - start) * easeInOutCubic(progress));
     if (progress < 1) {
       frame = window.requestAnimationFrame(step);
@@ -76,5 +68,5 @@ export function animateScrollToSection(id: SectionId) {
     }
   };
   frame = window.requestAnimationFrame(step);
-  window.history.replaceState(null, "", `#${id}`);
+  window.history.replaceState(null, "", id === "top" ? window.location.pathname : `#${id}`);
 }
