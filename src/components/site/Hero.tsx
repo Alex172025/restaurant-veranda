@@ -3,7 +3,7 @@ import { ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { images } from "@/data/site";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { scrollToSection } from "@/lib/scroll";
+import { animateScrollToSection, scrollToSection } from "@/lib/scroll";
 
 export function Hero() {
   const { t } = useLanguage();
@@ -55,7 +55,7 @@ export function Hero() {
           </dl>
           <button
             type="button"
-            onClick={() => scrollToSection("about")}
+            onClick={() => animateScrollToSection("about")}
             className="group hidden cursor-pointer items-center gap-3 text-espresso-foreground/80 transition-colors duration-300 hover:text-espresso-foreground md:inline-flex"
           >
             <span className="eyebrow">{t.hero.scroll}</span>
