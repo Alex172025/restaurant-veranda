@@ -197,7 +197,7 @@ export function Header() {
                       e.preventDefault();
                       go(id);
                     }}
-                    className="group flex h-12 w-fit max-w-full items-center rounded-md border border-espresso-foreground/60 px-5 font-display text-4xl transition-colors hover:text-terracotta sm:h-16 sm:px-6 sm:text-5xl"
+                    className="group flex h-12 w-fit max-w-full items-center rounded-[8px] border border-transparent inset-ring-[1.5px] inset-ring-espresso-foreground/70 px-5 font-display text-4xl transition-colors hover:text-terracotta sm:h-16 sm:px-6 sm:text-5xl"
                   >
                     {t.nav[id]}
                   </a>
